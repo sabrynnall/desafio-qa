@@ -1,0 +1,15 @@
+{
+  "name": "desafio-qa",
+  "version": "1.0.0",
+  "description": "Desafio técnico de QA com testes automatizados em Cypress",
+  "private": true,
+  "scripts": {
+    "cy:open": "cypress open",
+    "test": "cypress run",
+    "test:chrome": "cypress run --browser chrome"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "cypress": "^16.5.0"
+  }
+}
