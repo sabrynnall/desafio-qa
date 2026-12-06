@@ -9,7 +9,14 @@
     "test:chrome": "cypress run --browser chrome"
   },
   "license": "MIT",
+  "cypress-cucumber-preprocessor": {
+    "stepDefinitions": "cypress/support/step_definitions/**/*.js"
+  },
   "devDependencies": {
-    "cypress": "^16.5.0"
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "@faker-js/faker": "^10.6.0",
+    "cypress": "^16.5.0",
+    "esbuild": "^0.28.2"
   }
 }
