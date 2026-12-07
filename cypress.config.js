@@ -14,6 +14,17 @@ module.exports = defineConfig({
     screenshotOnRunFailure: true,
     retries: { runMode: 1, openMode: 0 },
 
+    // Bloqueia anúncios e rastreadores do DemoQA: deixa os testes mais rápidos
+    // e evita que um banner fique por cima de um botão que precisamos clicar.
+    blockHosts: [
+      '*googlesyndication.com',
+      '*doubleclick.net',
+      '*googletagservices.com',
+      '*googletagmanager.com',
+      '*google-analytics.com',
+      '*adservice.google.com',
+    ],
+
     async setupNodeEvents(on, config) {
       await addCucumberPreprocessorPlugin(on, config);
 
