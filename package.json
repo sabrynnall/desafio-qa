@@ -6,7 +6,8 @@
   "scripts": {
     "cy:open": "cypress open",
     "test": "cypress run",
-    "test:chrome": "cypress run --browser chrome"
+    "test:chrome": "cypress run --browser chrome",
+    "test:api": "cypress run --spec \"cypress/e2e/api/**/*.feature\""
   },
   "license": "MIT",
   "cypress-cucumber-preprocessor": {
