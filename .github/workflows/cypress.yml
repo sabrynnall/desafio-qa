@@ -4,13 +4,26 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Permite rodar pela aba Actions do GitHub, no botão "Run workflow".
+  workflow_dispatch:
 
 jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Instala as dependências (npm ci) e roda "cypress run" com toda a suíte.
       - uses: cypress-io/github-action@v6
+
+      # O relatório HTML do Cucumber é publicado sempre, passando ou falhando.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-cucumber
+          path: reports/cucumber-report.html
+
+      # As capturas de tela só existem quando algum teste falha.
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
