@@ -1,15 +1,79 @@
 # Plano de testes
 
+## Objetivo
+Validar, com testes automatizados, os fluxos principais da API do Book Store e de cinco telas do [demoqa.com](https://demoqa.com), registrando os defeitos encontrados no caminho.
+
 ## Escopo
-_O que será testado e o que fica de fora._
+
+**Dentro do escopo**
+| Área | O que é validado |
+|---|---|
+| API Book Store | Criação de usuário, geração de token, autorização, listagem de livros, aluguel de livros e consulta dos detalhes do usuário |
+| Practice Form | Preenchimento de todos os campos, upload de arquivo, envio e conteúdo do popup de confirmação |
+| Browser Windows | Abertura de nova janela e a mensagem exibida nela |
+| Web Tables | Criar, editar e excluir registros, incluindo a criação e exclusão em massa (12 registros) |
+| Progress Bar | Iniciar, parar antes de 25%, retomar até 100% e resetar |
+| Sortable | Ordenação por arrastar e soltar nas abas List e Grid |
+
+**Fora do escopo** (decisão consciente, pelo foco do desafio)
+- Testes de performance, carga e segurança.
+- Acessibilidade e layout responsivo (celular e tablet).
+- Execução em vários navegadores: a suíte roda no Electron; o Chrome está disponível pelo `npm run test:chrome`.
+- As demais telas do demoqa e os anúncios do site, que são conteúdo de terceiros.
 
 ## Estratégia
-_Tipos de teste (E2E, API, exploratório) e critérios de priorização._
+| Tema | Abordagem |
+|---|---|
+| Níveis de teste | **API**: requisições diretas com `cy.request`, por uma camada de serviço sem validações. **Frontend**: testes ponta a ponta (E2E) no navegador |
+| Escrita dos cenários | **BDD** em Gherkin (português), escritos de forma declarativa: descrevem o comportamento, e não cliques |
+| Organização do código | Page Objects por tela, steps de navegação compartilhados e fábricas de dados |
+| Massa de dados | Gerada com **Faker** a cada execução, para evitar dependência de dados fixos e variar as entradas. Exceção: o bônus do Web Tables usa uma tabela fixa no `.feature`, porque os dados fazem parte da especificação |
+| Isolamento | Cada cenário começa do zero: o usuário da API é criado e excluído no próprio cenário, e as telas são recarregadas a cada cenário |
+| Determinismo | Nada depende de tempo de espera fixo: o Progress Bar usa um relógio controlado (`cy.clock`), e as validações usam as esperas automáticas do Cypress |
+| Execução contínua | GitHub Actions a cada push e pull request, com relatório HTML do Cucumber como evidência |
+| Defeitos | Cada falha é reproduzida manualmente, fora da automação, antes de ser registrada como bug. Contornos na automação são comentados e apontam para o bug |
+
+**Critérios de aceite da suíte**
+- Todos os cenários automatizados passam no CI.
+- Uma falha só é aceita como "do site" quando é reproduzida manualmente e registrada na seção de bugs.
+- Um teste novo precisa passar em 3 execuções seguidas, sem retry, antes de ser considerado estável.
 
 ## Cenários
+
+**Automatizados**
+| ID | Cenário | Prioridade | Feature | Automatizado |
+|----|---------|------------|---------|--------------|
+| CT-01 | Criar usuário, gerar token, confirmar autorização, alugar 2 livros e validar os detalhes do usuário | Alta | [bookstore.feature](../cypress/e2e/api/bookstore.feature) | ✅ |
+| CT-02 | Preencher todos os campos do Practice Form com dados aleatórios, enviar com upload de `.txt` e validar o popup | Alta | [practiceForm.feature](../cypress/e2e/frontend/practiceForm.feature) | ✅ |
+| CT-03 | Abrir uma nova janela e validar a mensagem "This is a sample page" | Média | [browserWindows.feature](../cypress/e2e/frontend/browserWindows.feature) | ✅ |
+| CT-04 | Criar, editar e excluir um registro no Web Tables | Alta | [webTables.feature](../cypress/e2e/frontend/webTables.feature) | ✅ |
+| CT-05 | Criar 12 registros a partir de uma tabela do Cucumber e excluir todos | Média | [webTables.feature](../cypress/e2e/frontend/webTables.feature) | ✅ |
+| CT-06 | Parar a barra antes de 25%, validar, retomar até 100% e resetar | Média | [progressBar.feature](../cypress/e2e/frontend/progressBar.feature) | ✅ |
+| CT-07 | Embaralhar e ordenar os itens da aba List por arrastar e soltar | Média | [sortable.feature](../cypress/e2e/frontend/sortable.feature) | ✅ |
+| CT-08 | Embaralhar e ordenar os itens da aba Grid por arrastar e soltar | Baixa | [sortable.feature](../cypress/e2e/frontend/sortable.feature) | ✅ |
+| CT-09 | Smoke: a página inicial carrega e exibe os cards das categorias | Alta | [home.feature](../cypress/e2e/smoke/home.feature) | ✅ |
+
+**Mapeados e não automatizados** (próximos passos sugeridos)
 | ID | Cenário | Prioridade | Automatizado |
 |----|---------|------------|--------------|
-| CT-01 | | | |
+| CT-10 | API: criar usuário com senha fora das regras deve retornar erro 400 e a mensagem da regra | Alta | ❌ |
+| CT-11 | API: gerar token com credenciais inválidas não deve autorizar o usuário | Alta | ❌ |
+| CT-12 | API: alugar um ISBN inexistente deve retornar erro e não alterar a coleção do usuário | Média | ❌ |
+| CT-13 | API: acessar os detalhes do usuário sem token deve retornar 401 | Alta | ❌ |
+| CT-14 | Practice Form: enviar sem os campos obrigatórios deve destacar os campos e não abrir o popup | Média | ❌ |
+| CT-15 | Web Tables: cadastrar com e-mail em formato inválido não deve salvar o registro | Média | ❌ |
+| CT-16 | Web Tables: a busca deve filtrar por qualquer coluna e mostrar "No rows found" quando não houver resultado | Baixa | ❌ |
+
+## Ambiente
+| Item | Valor |
+|---|---|
+| Aplicação | https://demoqa.com (frontend e API) |
+| Ferramenta | Cypress 16.5 com Cucumber (`@badeball/cypress-cucumber-preprocessor`) |
+| Navegador | Electron (padrão do `cypress run`); Chrome opcional |
+| Resolução | 1366 × 768 |
+| Node.js | 20 ou superior |
+| Execução contínua | GitHub Actions (`ubuntu-latest`) |
+| Evidências | Relatório HTML do Cucumber (`reports/cucumber-report.html`) e capturas de tela nas falhas |
 
 ## Bugs encontrados
 | ID | Título | Severidade | Passos para reproduzir | Esperado | Obtido |
